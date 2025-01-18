@@ -1029,7 +1029,8 @@ static void stmmac_mac_link_up(struct phylink_config *config,
 		ctrl |= priv->hw->link.xgmii.speed5000;
 		break;
 	case SPEED_2500:
-		if (interface == PHY_INTERFACE_MODE_USXGMII)
+		if (interface == PHY_INTERFACE_MODE_USXGMII ||
+		    interface == PHY_INTERFACE_MODE_5GBASER)
 			ctrl |= priv->hw->link.xgmii.speed2500;
 		else
 			ctrl |= priv->hw->link.speed2500;
