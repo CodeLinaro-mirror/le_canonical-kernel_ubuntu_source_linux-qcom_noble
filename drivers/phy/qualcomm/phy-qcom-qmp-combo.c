@@ -2052,6 +2052,7 @@ static const struct qmp_phy_init_tbl x1e80100_usb43dp_pcs_usb_tbl[] = {
 static struct regulator_bulk_data qmp_phy_vreg_l[] = {
 	{ .supply = "vdda-phy", .init_load_uA = 21800, },
 	{ .supply = "vdda-pll", .init_load_uA = 36000, },
+	{ .supply = "vdda-aux", .init_load_uA = 36000, },
 };
 
 static struct regulator_bulk_data qmp_phy_vreg_refgen[] = {
