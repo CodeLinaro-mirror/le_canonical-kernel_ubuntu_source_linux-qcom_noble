@@ -631,6 +631,34 @@ disable_clk:
 	return ret;
 }
 
+static int qcom_scm_pas_prep_and_init_image(struct qcom_scm_pas_context *ctx,
+					    const void *metadata, size_t size)
+{
+	struct qcom_scm_res res;
+	phys_addr_t mdata_phys;
+	void *mdata_buf;
+	int ret;
+
+	mdata_buf = qcom_tzmem_alloc(__scm->mempool, size, GFP_KERNEL);
+	if (!mdata_buf)
+		return -ENOMEM;
+
+	memcpy(mdata_buf, metadata, size);
+	mdata_phys = qcom_tzmem_to_phys(mdata_buf);
+
+	ret = __qcom_scm_pas_init_image(ctx->pas_id, mdata_phys, mdata_buf, size, &res);
+	if (ret < 0) {
+		qcom_tzmem_free(mdata_buf);
+	} else {
+		ctx->ptr = mdata_buf;
+		ctx->addr.phys_addr = mdata_phys;
+		ctx->size = size;
+	}
+
+	return ret ? : res.result[0];
+}
+
+
 /**
  * qcom_scm_pas_init_image() - Initialize peripheral authentication service
  *			       state machine for a given peripheral, using the
@@ -656,6 +684,9 @@ int qcom_scm_pas_init_image(u32 pas_id, const void *metadata, size_t size,
 	void *mdata_buf;
 	int ret;
 
+	if (ctx && ctx->has_iommu)
+		return qcom_scm_pas_prep_and_init_image(ctx, metadata, size);
+
 	/*
 	 * During the scm call memory protection will be enabled for the meta
 	 * data blob, so make sure it's physically contiguous, 4K aligned and
@@ -680,7 +711,7 @@ int qcom_scm_pas_init_image(u32 pas_id, const void *metadata, size_t size,
 		dma_free_coherent(__scm->dev, size, mdata_buf, mdata_phys);
 	} else if (ctx) {
 		ctx->ptr = mdata_buf;
-		ctx->phys = mdata_phys;
+		ctx->addr.dma_addr = mdata_phys;
 		ctx->size = size;
 	}
 
@@ -697,10 +728,15 @@ void qcom_pas_metadata_release(struct qcom_scm_pas_context *ctx)
 	if (!ctx->ptr)
 		return;
 
-	dma_free_coherent(__scm->dev, ctx->size, ctx->ptr, ctx->phys);
-
+	if (ctx->has_iommu) {
+		qcom_tzmem_free(ctx->ptr);
+		ctx->addr.phys_addr = 0;
+	} else {
+		dma_free_coherent(__scm->dev, ctx->size, ctx->ptr,
+				  ctx->addr.dma_addr);
+		ctx->addr.dma_addr = 0;
+	}
 	ctx->ptr = NULL;
-	ctx->phys = 0;
 	ctx->size = 0;
 }
 EXPORT_SYMBOL_GPL(qcom_pas_metadata_release);
