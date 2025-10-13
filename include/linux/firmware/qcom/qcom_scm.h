@@ -116,6 +116,8 @@ struct qcom_scm_pas_context {
 	ssize_t size;
 };
 
+void *qcom_scm_pas_context_init(struct device *dev, u32 pas_id, phys_addr_t mem_phys,
+				size_t mem_size);
 int qcom_scm_pas_init_image(u32 pas_id, const void *metadata, size_t size,
 			    struct qcom_scm_pas_context *ctx);
 void qcom_pas_metadata_release(struct qcom_scm_pas_context *ctx);
