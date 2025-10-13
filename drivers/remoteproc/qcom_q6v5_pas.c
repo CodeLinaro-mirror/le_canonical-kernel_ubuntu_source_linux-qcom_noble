@@ -780,25 +780,19 @@ static int adsp_probe(struct platform_device *pdev)
 
 	qcom_add_ssr_subdev(rproc, &adsp->ssr_subdev, desc->ssr_name);
 
-	adsp->pas_ctx = devm_kzalloc(adsp->dev, sizeof(*adsp->pas_ctx), GFP_KERNEL);
-	if (!adsp->pas_ctx) {
-		ret = -ENOMEM;
+	adsp->pas_ctx = qcom_scm_pas_context_init(adsp->dev, adsp->pas_id, adsp->mem_phys,
+						  adsp->mem_size);
+	if (IS_ERR(adsp->pas_ctx)) {
+		ret = PTR_ERR(adsp->pas_ctx);
 		goto remove_ssr_sysmon;
 	}
-	adsp->pas_ctx->dev = adsp->dev;
-	adsp->pas_ctx->pas_id = adsp->pas_id;
-	adsp->pas_ctx->mem_phys = adsp->mem_phys;
-	adsp->pas_ctx->mem_size = adsp->mem_size;
 
-	adsp->dtb_pas_ctx = devm_kzalloc(adsp->dev, sizeof(*adsp->dtb_pas_ctx), GFP_KERNEL);
-	if (!adsp->dtb_pas_ctx) {
-		ret = -ENOMEM;
+	adsp->dtb_pas_ctx = qcom_scm_pas_context_init(adsp->dev, adsp->dtb_pas_id,
+						      adsp->dtb_mem_phys, adsp->dtb_mem_size);
+	if (IS_ERR(adsp->dtb_pas_ctx)) {
+		ret = PTR_ERR(adsp->dtb_pas_ctx);
 		goto remove_ssr_sysmon;
 	}
-	adsp->dtb_pas_ctx->dev = adsp->dev;
-	adsp->dtb_pas_ctx->pas_id = adsp->dtb_pas_id;
-	adsp->dtb_pas_ctx->mem_phys = adsp->dtb_mem_phys;
-	adsp->dtb_pas_ctx->mem_size = adsp->dtb_mem_size;
 
 	ret = rproc_add(rproc);
 	if (ret)
