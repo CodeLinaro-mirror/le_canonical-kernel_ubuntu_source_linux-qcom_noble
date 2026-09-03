@@ -196,12 +196,19 @@
 	gpio-keys {
 		compatible = "gpio-keys";
 		pinctrl-names = "default";
-		pinctrl-0 = <&gpio_sleep_button_default>;
+		pinctrl-0 = <&gpio_keys_default>;
 
 		sleep-button {
 			label = "Sleep Button";
 			gpios = <&tlmm 69 GPIO_ACTIVE_HIGH>;
 			linux,code = <KEY_SLEEP>;
+			wakeup-source;
+		};
+		vertical-button {
+			label = "Home Key";
+			linux,code = <KEY_HOME>;
+			gpios = <&tlmm 79 GPIO_ACTIVE_LOW>;
+			debounce-interval = <60>;
 			wakeup-source;
 		};
 	};
@@ -800,12 +807,6 @@
 			};
 		};
 	};
-	gpio_sleep_button_default: gpio_sleep_button_default {
-		pins = "gpio69";
-		function = "gpio";
-		input-enable;
-		bias-pull-down;
-	};
 
 };
 
@@ -929,6 +930,19 @@
 		gpio-hog;
 		gpios = <56 0>;
 		output-high;
+	};
+	gpio_keys_default: gpio-keys-default-state {
+		horizontal-button-pins {
+			pins = "gpio69";
+			function = "gpio";
+			bias-pull-down;
+			};
+ 
+		vertical-button-pins {
+			pins = "gpio79";
+			function = "gpio";
+			bias-disable;
+		};
 	};
 };
 
