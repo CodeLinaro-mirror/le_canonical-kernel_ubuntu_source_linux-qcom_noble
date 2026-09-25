@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ */
+
+/dts-v1/;
+/plugin/;
+
+&{/} {
+	model = "Qualcomm Technologies, Inc. IQ-9075-EVK QEP170";
+	qcom,board-id = <0x00010020 4>, <0x00010019 4>;
+};
+
+&pcie1 {
+	iommu-map = <0x0   &pcie_smmu 0x0080 0x1>, /* 0001:00:00.0 Root port */
+		    <0x100 &pcie_smmu 0x0081 0x1>, /* 0001:01:00.0 Upstream port */
+		    <0x200 &pcie_smmu 0x0082 0x1>, /* 0001:02:00.0 Switch downstream port */
+		    <0x220 &pcie_smmu 0x0083 0x1>, /* 0001:02:04.0 Switch downstream port */
+		    <0x240 &pcie_smmu 0x0084 0x1>, /* 0001:02:08.0 Switch downstream port */
+		    <0x260 &pcie_smmu 0x0085 0x1>, /* 0001:02:0c.0 Switch downstream port */
+		    <0x268 &pcie_smmu 0x0086 0x1>, /* 0001:02:0d.0 Switch downstream port */
+		    <0x300 &pcie_smmu 0x0087 0x1>, /* 0001:03:00.0 Optional endpoint */
+		    <0x400 &pcie_smmu 0x0088 0x1>, /* 0001:04:00.0 Optional endpoint */
+		    <0x500 &pcie_smmu 0x0089 0x1>, /* 0001:05:00.0 Optional endpoint */
+		    <0x600 &pcie_smmu 0x008a 0x1>, /* 0001:06:00.0 USB controller 0718 */
+		    <0x700 &pcie_smmu 0x008b 0x1>; /* 0001:07:00.0 SATA controller 0717 */
+};
