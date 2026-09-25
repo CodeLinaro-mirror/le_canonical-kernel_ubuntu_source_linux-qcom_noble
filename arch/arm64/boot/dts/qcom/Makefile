@@ -169,6 +169,10 @@ dtb-$(CONFIG_ARCH_QCOM)	+= qcs9075-ride-r3.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs9100-addons-ride.dtb
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs9100-addons-ride-r3.dtb
 
+qcs9075-qep170-iq-9075-evk-dtbs := qcs9075-iq-9075-evk.dtb qcs9075-iq-9075-evk-qep170.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM) += qcs9075-qep170-iq-9075-evk.dtb
+
 qcs9100-addons-ride-el2-dtbs:= qcs9100-addons-ride.dtb sa8775p-el2.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM) += qcs9100-addons-ride-el2.dtb
@@ -418,6 +422,14 @@ qcs9075-addons-iq-9075-evk-ovl-dtbs := \
     sa8775p-video.dtbo \
     qcs9100-graphics.dtbo \
     qcs9075-camera-iq-9075-evk.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM) += qcs9075-qep170-iq-9075-evk-ovl.dtb
+qcs9075-qep170-iq-9075-evk-ovl-dtbs := \
+    qcs9075-addons-iq-9075-evk.dtb \
+    sa8775p-video.dtbo \
+    qcs9100-graphics.dtbo \
+    qcs9075-camera-iq-9075-evk.dtbo \
+    qcs9075-iq-9075-evk-qep170.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM) += qcs9075-addons-iq-9075-evk-mezz-ovl.dtb
 qcs9075-addons-iq-9075-evk-mezz-ovl-dtbs := \
