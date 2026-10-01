@@ -1,0 +1,27 @@
+// SPDX-License-Identifier: BSD-3-Clause
+/*
+ * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
+ */
+
+/dts-v1/;
+/plugin/;
+
+&{/} {
+	model = "Qualcomm Technologies, Inc. IQ-8275-EVK QEP170";
+	qcom,board-id = <0x00010020 7>, <0x00010019 7>;
+};
+
+&pcie1 {
+	iommu-map = <0x0   &pcie_smmu 0x0080 0x1>,
+		    <0x100 &pcie_smmu 0x0081 0x1>,
+		    <0x200 &pcie_smmu 0x0082 0x1>,
+		    <0x220 &pcie_smmu 0x0083 0x1>,
+		    <0x240 &pcie_smmu 0x0084 0x1>,
+		    <0x260 &pcie_smmu 0x0085 0x1>,
+		    <0x268 &pcie_smmu 0x0086 0x1>,
+		    <0x300 &pcie_smmu 0x0087 0x1>,
+		    <0x400 &pcie_smmu 0x0088 0x1>,
+		    <0x500 &pcie_smmu 0x0089 0x1>,
+		    <0x600 &pcie_smmu 0x008a 0x1>,
+		    <0x700 &pcie_smmu 0x008b 0x1>;
+};

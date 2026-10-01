@@ -149,6 +149,14 @@ qcs8275-addons-iq-8275-evk-pro-sku-dtbs:= qcs8275-iq-8275-evk-pro-sku.dtb qcs827
 
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8275-addons-iq-8275-evk-pro-sku.dtb
 
+qcs8275-qep170-iq-8275-evk-dtbs := qcs8275-iq-8275-evk.dtb qcs8275-iq-8275-evk-qep170.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM) += qcs8275-qep170-iq-8275-evk.dtb
+
+qcs8275-qep170-iq-8275-evk-pro-sku-dtbs := qcs8275-iq-8275-evk-pro-sku.dtb qcs8275-iq-8275-evk-qep170.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM) += qcs8275-qep170-iq-8275-evk-pro-sku.dtb
+
 qcs8275-addons-iq-8275-evk-pro-sku-mezz-dtbs:= qcs8275-addons-iq-8275-evk-pro-sku.dtb qcs8275-addons-iq-8275-evk-pro-sku-mezz.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM)	+= qcs8275-addons-iq-8275-evk-pro-sku-mezz.dtb
@@ -465,6 +473,22 @@ qcs8275-addons-iq-8275-evk-pro-sku-ovl-dtbs := \
     qcs8275-camera-iq-8275-evk-pro-sku.dtbo \
     qcs8300-video.dtbo \
     qcs8300-graphics.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM) += qcs8275-qep170-iq-8275-evk-ovl.dtb
+qcs8275-qep170-iq-8275-evk-ovl-dtbs := \
+    qcs8275-addons-iq-8275-evk.dtb \
+    qcs8275-camera-iq-8275-evk.dtbo \
+    qcs8300-video.dtbo \
+    qcs8300-graphics.dtbo \
+    qcs8275-iq-8275-evk-qep170.dtbo
+
+dtb-$(CONFIG_ARCH_QCOM) += qcs8275-qep170-iq-8275-evk-pro-sku-ovl.dtb
+qcs8275-qep170-iq-8275-evk-pro-sku-ovl-dtbs := \
+    qcs8275-addons-iq-8275-evk-pro-sku.dtb \
+    qcs8275-camera-iq-8275-evk-pro-sku.dtbo \
+    qcs8300-video.dtbo \
+    qcs8300-graphics.dtbo \
+    qcs8275-iq-8275-evk-qep170.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM) += qcs8275-addons-iq-8275-evk-pro-sku-mezz-ovl.dtb
 qcs8275-addons-iq-8275-evk-pro-sku-mezz-ovl-dtbs := \
