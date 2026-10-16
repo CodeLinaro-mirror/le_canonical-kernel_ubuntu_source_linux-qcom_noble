@@ -447,6 +447,11 @@ lemans-addons-amr-ovl-dtbs := \
     sa8775p-video.dtbo \
     qcs9075-camera-iq-9075-amr.dtbo
 
+dtb-$(CONFIG_ARCH_QCOM) += lemans-super-module-addons-ovl.dtb
+lemans-super-module-addons-ovl-dtbs := \
+    lemans-super-module-addons.dtb \
+    sa8775p-video.dtbo
+
 dtb-$(CONFIG_ARCH_QCOM) += qcs8275-addons-iq-8275-evk-ovl.dtb
 qcs8275-addons-iq-8275-evk-ovl-dtbs := \
     qcs8275-addons-iq-8275-evk.dtb \
