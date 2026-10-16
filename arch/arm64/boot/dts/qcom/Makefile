@@ -27,6 +27,8 @@ dtb-$(CONFIG_ARCH_QCOM)	+= ipq9574-rdp454.dtb
 
 dtb-$(CONFIG_ARCH_QCOM) += lemans-amr.dtb
 
+dtb-$(CONFIG_ARCH_QCOM) += lemans-super-module.dtb
+
 monaco-addons-monza-dtbs:= monaco-monza.dtb monaco-addons-monza.dtbo
 
 dtb-$(CONFIG_ARCH_QCOM)	+= monaco-addons-monza.dtb
