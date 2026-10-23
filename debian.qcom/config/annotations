@@ -2082,6 +2082,7 @@ CONFIG_USB_MTU3_HOST                            policy<{'arm64': '-'}>
 CONFIG_USB_MUSB_MEDIATEK                        policy<{'arm64': '-'}>
 CONFIG_USB_MUSB_SUNXI                           policy<{'arm64': '-'}>
 CONFIG_USB_MXS_PHY                              policy<{'arm64': '-'}>
+CONFIG_USB_ONBOARD_HUB                          policy<{'arm64': 'y'}>
 CONFIG_USB_RENESAS_USB3                         policy<{'arm64': '-'}>
 CONFIG_USB_RENESAS_USBF                         policy<{'arm64': '-'}>
 CONFIG_USB_RENESAS_USBHS                        policy<{'arm64': '-'}>
