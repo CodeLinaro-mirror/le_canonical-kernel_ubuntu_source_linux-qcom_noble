@@ -3817,16 +3817,11 @@ static void tc956xmac_pci_remove(struct pci_dev *pdev)
 		pci_disable_sriov(pdev);
 	}
 #endif
-	/* phy_addr == -1 indicates that PHY was not found and
-	 * device is registered as only PCIe device. So skip any
-	 * ethernet device related uninitialization
+	/*
+	 * A missing PHY must not skip MAC and netdev teardown.  The driver
+	 * remove callback handles PHY-specific cleanup conditionally.
 	 */
-	if (priv->dma_cap.sma_mdio == 1) {
-		if (priv->plat->phy_addr != -1)
-			tc956xmac_dvr_remove(&pdev->dev);
-	} else {
-		tc956xmac_dvr_remove(&pdev->dev);
-	}
+	tc956xmac_dvr_remove(&pdev->dev);
 
 	/* Set reset value for CLK control and RESET Control registers */
 	if (priv->port_num == 0) {

@@ -1712,8 +1712,10 @@ int tc956xmac_cleanup_debugfs(struct net_device *net_device)
 		return -1;
 	}
 
-	if (priv->debugfs_dir)
+	if (priv->debugfs_dir) {
 		debugfs_remove_recursive(priv->debugfs_dir);
+		priv->debugfs_dir = NULL;
+	}
 
 	printk("TC956x port-%d %s, debugfs Deleted Successfully\n", priv->port_num, priv->dev->name);
 	return 0;
@@ -16311,7 +16313,8 @@ int tc956xmac_vf_dvr_remove(struct device *dev)
 	struct phy_device *phydev = NULL;
 	int addr = priv->plat->phy_addr;
 
-	if (priv->dma_cap.sma_mdio == 1)
+	if (priv->dma_cap.sma_mdio == 1 &&
+	    addr >= 0)
 		phydev = mdiobus_get_phy(priv->mii, addr);
 
 #endif
@@ -16331,6 +16334,8 @@ int tc956xmac_vf_dvr_remove(struct device *dev)
 #ifdef TC956X_SRIOV_PF
 #ifdef CONFIG_DEBUG_FS
 	tc956xmac_exit_fs(ndev);
+	if (priv->debugfs_dir)
+		tc956xmac_cleanup_debugfs(ndev);
 #endif
 #endif /* TC956X_SRIOV_PF */
 
