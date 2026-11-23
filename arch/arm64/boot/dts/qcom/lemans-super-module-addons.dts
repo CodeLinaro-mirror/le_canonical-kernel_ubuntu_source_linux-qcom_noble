@@ -19,7 +19,7 @@
 	model = "Qualcomm Technologies, Inc. Lemans Super Module";
 	compatible = "qcom,lemans-super-module", "qcom,qcs9075", "qcom,sa8775p";
 	qcom,msm-id = <676 0x20000>;
-	qcom,board-id = <0x10020 0>, <0x10019 0>, <0x10020 5>;
+	qcom,board-id = <0x10020 5>, <0x10019 5>;
 
 	aliases {
 		ethernet0 = &ethernet0;
