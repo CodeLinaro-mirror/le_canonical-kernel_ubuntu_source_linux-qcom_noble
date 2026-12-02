@@ -262,22 +262,27 @@ int32_t cam_sensor_add_device(void *ctrl_struct)
 			return -ENOMEM;
 		}
 	}
+	if (!sensor->sysfs_kobj.state_initialized) {
 
-	scnprintf(buff, sizeof(buff), "slot%d",
+		scnprintf(buff, sizeof(buff), "slot%d",
 			sensor->soc_info.index);
 
-	error = kobject_init_and_add(&sensor->sysfs_kobj, &cam_sensor_pwr_sysfs_ktype,
+		error = kobject_init_and_add(&sensor->sysfs_kobj, &cam_sensor_pwr_sysfs_ktype,
 					cam_pwr_base_kobject, buff);
-	if (error) {
-		CAM_ERR(CAM_CCI, "KOBJ_INIT AND ADD FAILED");
-		return -ENOMEM;
-	}
+		if (error) {
+			CAM_ERR(CAM_CCI, "KOBJ_INIT AND ADD FAILED");
+			return -ENOMEM;
+		}
 
-	error = sysfs_create_files(&sensor->sysfs_kobj,
-			cam_sensor_pwr_sysfs_attr_list);
-	if (error) {
-		CAM_ERR(CAM_CCI, "failed to create the cam file in /sys/kernel/");
-		return error;
+		error = sysfs_create_files(&sensor->sysfs_kobj,
+				cam_sensor_pwr_sysfs_attr_list);
+		if (error) {
+			CAM_ERR(CAM_CCI, "failed to create the cam file in /sys/kernel/");
+			return error;
+		}
+	} else {
+		CAM_ERR(CAM_CCI, "sysfs object is already initialized");
+
 	}
 
 	return 0;
