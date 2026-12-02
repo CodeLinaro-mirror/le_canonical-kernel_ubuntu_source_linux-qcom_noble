@@ -162,19 +162,20 @@ static ssize_t sensor_pwr_store(struct cam_sensor_ctrl_t *ctrl,
 static ssize_t sensor_name_show(struct cam_sensor_ctrl_t *sensor, char *buf)
 {
 	int  count = 0;
+	int  cci_id = 0;
 
 	if (sensor) {
 		mutex_lock(&(sensor->cam_sensor_mutex));
+		cci_id = ((uint32_t)MASTER_MAX * sensor->io_master_info.cci_client->cci_device)
+					+ sensor->io_master_info.cci_client->cci_i2c_master;
 
-		CAM_DBG(CAM_CCI, "cci_id=%d cci_master=%d",
+		CAM_DBG(CAM_CCI, "cci_dev=%d cci_master=%d cci_id=%d",
 				sensor->io_master_info.cci_client->cci_device,
-				sensor->io_master_info.cci_client->cci_i2c_master);
-
-		count = scnprintf(buf, PAGE_SIZE, "%s_cam-cci%d_master%d\n",
+				sensor->io_master_info.cci_client->cci_i2c_master,
+				cci_id);
+		count = scnprintf(buf, PAGE_SIZE, "%s_cam-cci%d\n",
 				sensor->sensor_name,
-				sensor->io_master_info.cci_client->cci_device,
-				sensor->io_master_info.cci_client->cci_i2c_master);
-
+				cci_id);
 		mutex_unlock(&(sensor->cam_sensor_mutex));
 		return count;
 	}
