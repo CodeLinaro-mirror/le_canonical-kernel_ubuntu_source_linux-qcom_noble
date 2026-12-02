@@ -30,7 +30,7 @@
 	"data_type, slave_addr(8-bit write address in hex, e.g., 0xc0)\n"\
 	"Write format: w/W, reg_addr(hex, e.g., 0x300a), reg_value(hex), "\
 	"delay, addr_type, data_type, slave_addr(8-bit write address in hex, e.g., 0xc0)\n"
-
+#define MAX_TIME_DELAY_MS 2000
 
 
 struct cam_sensor_pwr_sysfs_attr {
@@ -339,6 +339,7 @@ static int32_t cam_cci_parse_data(const char *p_line,
 	struct cam_sensor_i2c_reg_array *reg_array = reg_list->reg_setting;
 	int32_t bus_id;
 	uint32_t slave_addr;
+	int32_t  time_delay;
 
 	if (!strlen(p_line))
 		return -EINVAL;
@@ -361,10 +362,17 @@ static int32_t cam_cci_parse_data(const char *p_line,
 		*is_read = false;
 
 		rc = sscanf(p_line+2, "%x,%x,%d,%d,%d,%x",
-				&reg_array->reg_addr,  &reg_array->reg_data, &reg_array->delay,
+				&reg_array->reg_addr,  &reg_array->reg_data, &time_delay,
 				&reg_list->addr_type, &reg_list->data_type,
 				&slave_addr);
 		if (rc == NUM_OF_CCI_WRITE_PARAMS) {
+			if (time_delay < 0) {
+				reg_array->delay = 0;
+			} else if (time_delay > MAX_TIME_DELAY_MS) {
+				reg_array->delay = MAX_TIME_DELAY_MS;
+			} else {
+				reg_array->delay = time_delay;
+			}
 			rc = cam_cci_parse_master(
 					cci_dev_id, master_id,
 					cci_client, slave_addr);
