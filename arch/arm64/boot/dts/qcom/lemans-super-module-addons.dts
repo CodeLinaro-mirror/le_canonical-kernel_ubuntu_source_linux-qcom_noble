@@ -171,27 +171,18 @@
 		};
 	};
 
-	/*
-	 * The QPS615 rails are always on in hardware, describe them as fixed
-	 * always-on regulators for pci-pwrctl-tc9563.
-	 */
-	vreg_0p9: regulator-0v9 {
-		compatible = "regulator-fixed";
-		regulator-name = "VREG_0P9";
-		regulator-min-microvolt = <900000>;
-		regulator-max-microvolt = <900000>;
-		regulator-always-on;
-		regulator-boot-on;
-	};
 
-	vreg_1p8: regulator-1v8 {
-		compatible = "regulator-fixed";
-		regulator-name = "VREG_1P8";
-		regulator-min-microvolt = <1800000>;
-		regulator-max-microvolt = <1800000>;
-		regulator-always-on;
-		regulator-boot-on;
-	};
+ 	qps615_resx_vreg: qps615-rsex-vreg {
+                compatible = "regulator-fixed";
+                regulator-name = "qps615_rsex_vreg";
+                gpio = <&tlmm 125 GPIO_ACTIVE_HIGH>;
+                regulator-min-microvolt = <1800000>;
+                regulator-max-microvolt = <1800000>;
+                enable-active-high;
+                regulator-boot-on;
+                regulator-always-on;
+                regulator-enable-ramp-delay = <10000>;
+        };
 };
 
 &i2c18 {
@@ -290,7 +281,7 @@
 };
 
 &pcie0 {
-	iommu-map = <0x0 &apps_smmu 0x0000 0x1>,
+	iommu-map = <0x0 &pcie_smmu 0x0000 0x1>,
 				<0x100 &pcie_smmu 0x0001 0x1>,
 				<0x208 &pcie_smmu 0x0002 0x1>,
 				<0x210 &pcie_smmu 0x0003 0x1>,
@@ -320,88 +311,30 @@
 
 		wake-gpios = <&tlmm 0 GPIO_ACTIVE_HIGH>;
 
-		/* BDF 1.0.0 */
-		pcie0_bus1_dev0_fn0: pcie0_bus1_dev0_fn0 {
-			reg = <0 0 0 0 0>;
+                /* BDF 1.0.0 */
+                pcie0_bus1_dev0_fn0: pcie0_bus1_dev0_fn0 {
+                        reg = <0 0 0 0 0>;
 
-			/*
-			 * QPS615 (TC9563) upstream port. pci-pwrctl-tc9563 powers the
-			 * switch, releases RESX# (DVT2 net, tlmm gpio125) and configures
-			 * it over I2C before pcie-qcom releases PERST#, so every
-			 * downstream link is up at the boot-time scan.
-			 */
-			compatible = "pci1179,0623";
-			vddc-supply = <&vreg_0p9>;
-			vdd18-supply = <&vreg_1p8>;
-			vdd09-supply = <&vreg_0p9>;
-			vddio1-supply = <&vreg_1p8>;
-			vddio2-supply = <&vreg_1p8>;
-			vddio18-supply = <&vreg_1p8>;
-			i2c-parent = <&i2c14 0x77>;
-			resx-gpios = <&tlmm 125 GPIO_ACTIVE_LOW>;
+                        /* BDF 2.1.0 */
+                        pcie0_bus2_dev1_fn0: pcie0_bus2_dev1_fn0 {
+                                reg = <0x800 0x0 0x0 0x0 0x0>;
 
-			/* BDF 2.1.0 */
-			pcie0_bus2_dev1_fn0: pcie0_bus2_dev1_fn0 {
-				reg = <0x800 0x0 0x0 0x0 0x0>;
+                                /* BDF 3.0.0 */
+                                pcie0_bus3_dev0_fn0: pcie0_bus3_dev0_fn0 {
+                                        reg = <0x0 0x0 0x0 0x0 0x0>;
+                                };
+                        };
 
-				/* BDF 3.0.0 */
-				pcie0_bus3_dev0_fn0: pcie0_bus3_dev0_fn0 {
-					reg = <0x0 0x0 0x0 0x0 0x0>;
-					/* BDF 4.0.0 */
-					pcie0_bus4_dev0_fn0: pcie0_bus4_dev0_fn0 {
-						reg = <0x0 0x0 0x0 0x0 0x0>;
-						/* BDF 5.0.0 */
-						pcie0_bus5_dev0_fn0: pcie0_bus5_dev0_fn0 {
-							reg = <0x0 0x0 0x0 0x0 0x0>;
-						};
-					};
-					/* BDF 4.1.0 */
-					pcie0_bus4_dev1_fn0: pcie0_bus4_dev1_fn0 {
-						reg = <0x800 0x0 0x0 0x0 0x0>;
-						/* BDF 6.0.0 */
-						pcie0_bus6_dev0_fn0: pcie0_bus6_dev0_fn0 {
-							reg = <0x0 0x0 0x0 0x0 0x0>;
-						};
-					};
-					/* BDF 4.2.0 */
-					pcie0_bus4_dev2_fn0: pcie0_bus4_dev2_fn0 {
-						reg = <0x1000 0x0 0x0 0x0 0x0>;
-						/* BDF 7.0.0 */
-						pcie0_bus7_dev0_fn0: pcie0_bus7_dev0_fn0 {
-							reg = <0x0 0x0 0x0 0x0 0x0>;
-						};
-					};
-					/* BDF 4.3.0 */
-					pcie0_bus4_dev3_fn0: pcie0_bus4_dev3_fn0 {
-						reg = <0x1800 0x0 0x0 0x0 0x0>;
-						/* BDF 8.0.0 */
-						pcie0_bus8_dev0_fn0: pcie0_bus8_dev0_fn0 {
-							reg = <0x0 0x0 0x0 0x0 0x0>;
-						};
-					};
-				};
-			};
+                        /* BDF 2.2.0 */
+                        pcie0_bus2_dev2_fn0: pcie0_bus2_dev2_fn0 {
+                                reg = <0x1000 0x0 0x0 0x0 0x0>;
+                                qcom,reserve-hotplug-headroom;
 
-			/* BDF 2.2.0 */
-			pcie0_bus2_dev2_fn0: pcie0_bus2_dev2_fn0 {
-				reg = <0x1000 0x0 0x0 0x0 0x0>;
-
-				/*
-				 * The WiFi module behind this port can finish
-				 * PCIe link training after boot-time resource
-				 * sizing has already run, so reserve hotplug
-				 * style MMIO/IO headroom here instead of
-				 * sizing this bridge to the zero-byte window
-				 * it would otherwise get when no child device
-				 * is visible yet.
-				 */
-				qcom,reserve-hotplug-headroom;
-
-				/* BDF 9.0.0 */
-				pcie0_bus9_dev0_fn0: pcie0_bus9_dev0_fn0 {
-					reg = <0x0 0x0 0x0 0x0 0x0>;
-				};
-			};
+                                /* BDF 4.0.0 */
+                                pcie0_bus4_dev0_fn0: pcie0_bus4_dev0_fn0 {
+                                        reg = <0x0 0x0 0x0 0x0 0x0>;
+                                };
+                        };
 
 			/* BDF 2.3.0 */
 			pcie0_bus2_dev3_fn0: pcie0_bus2_dev3_fn0 {
