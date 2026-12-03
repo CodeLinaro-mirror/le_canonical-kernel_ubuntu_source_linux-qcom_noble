@@ -6,6 +6,7 @@
 /dts-v1/;
 
 #include <dt-bindings/gpio/gpio.h>
+#include <dt-bindings/interrupt-controller/irq.h>
 #include <dt-bindings/sound/qcom,q6afe.h>
 #include <dt-bindings/regulator/qcom,rpmh-regulator.h>
 
@@ -405,20 +406,36 @@
 			/* BDF 2.3.0 */
 			pcie0_bus2_dev3_fn0: pcie0_bus2_dev3_fn0 {
 				reg = <0x1800 0x0 0x0 0x0 0x0>;
-				/* port 0 (BDF 5.0.0 / 10.0.0): AQR113C, Clause 45; also the PHY reset GPIO controller */
+				/* Port 0 (BDF 5.0.0 / 10.0.0): AQR113C, XFI, Clause 45 */
 				qps615: pcie0_qps_eth0 {
 					reg = <0x0 0x0 0x0 0x0 0x0>;
-					gpio-controller;
-					#gpio-cells = <2>;
-					phy-reset-gpios = <&qps615 0 GPIO_ACTIVE_LOW>;
-					reset-deassert-us = <221000>;
+					pinctrl-names = "default";
+					pinctrl-0 = <&aqr_intn_wol_sig>;
+					interrupts-extended = <&tlmm 137 IRQ_TYPE_EDGE_FALLING>;
+					interrupt-names = "wol_irq";
+					qcom,always-on-supply;
+					qcom,phy-rst-gpio-id = <0>;
+					qcom,phy-rst-delay-us = <221000>;
+					qcom,phy-port-interface = <1>;
+					qcom,mdc-clk = <0x4>;
+					qcom,c45-state = <1>;
+					qcom,link-down-macrst = <1>;
 				};
 
-				/* port 1 (BDF 5.0.1 / 10.0.1): 1G PHY, Clause 22 */
+				/* Port 1 (BDF 5.0.1 / 10.0.1): 1G PHY, RGMII_ID, Clause 22 */
 				pcie0_qps_eth1: pcie0_qps_eth1 {
 					reg = <0x100 0x0 0x0 0x0 0x0>;
-					phy-reset-gpios = <&qps615 1 GPIO_ACTIVE_LOW>;
-					reset-deassert-us = <20000>;
+					pinctrl-names = "default";
+					pinctrl-0 = <&napa_intn_wol_sig>;
+					interrupts-extended = <&tlmm 139 IRQ_TYPE_EDGE_FALLING>;
+					interrupt-names = "wol_irq";
+					qcom,always-on-supply;
+					qcom,phy-rst-gpio-id = <1>;
+					qcom,phy-rst-delay-us = <20000>;
+					qcom,phy-port-interface = <3>;
+					qcom,mdc-clk = <0x8>;
+					qcom,c45-state = <0>;
+					qcom,link-down-macrst = <0>;
 				};
 			};
 		};
