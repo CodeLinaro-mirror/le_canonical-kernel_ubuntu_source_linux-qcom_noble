@@ -108,6 +108,15 @@ static struct snd_soc_common lemans_amr_priv_data = {
        .jack_enable = true,
 };
 
+/* Innodisk exma-q911: audio codec on SECONDARY MI2S, MCLK from LPAIF */
+static struct snd_soc_common exma_q911_priv_data = {
+	.driver_name = "qcs9100",
+	.dapm_widgets = sc8280xp_dapm_widgets,
+	.num_dapm_widgets = ARRAY_SIZE(sc8280xp_dapm_widgets),
+	.jack_enable = true,
+	.mi2s_mclk_enable = true,
+};
+
 static struct snd_soc_common qcm6490_priv_data = {
 	.driver_name = "qcm6490",
 	.dapm_widgets = sc8280xp_dapm_widgets,
@@ -393,6 +402,7 @@ static const struct of_device_id snd_sc8280xp_dt_match[] = {
 	{.compatible = "qcom,qcs8275-sndcard", .data = &qcs8275_priv_data},
 	{.compatible = "qcom,qcs9075-sndcard", .data = &qcs9100_priv_data},
 	{.compatible = "qcom,qcs9100-sndcard", .data = &qcs9100_priv_data},
+	{.compatible = "innodisk,exma-q911-sndcard", .data = &exma_q911_priv_data},
 	{.compatible = "qcom,lemans-amr-sndcard", .data = &lemans_amr_priv_data},
 	{.compatible = "qcom,monaco-gertrude-sndcard", .data = &monaco_gertrude_priv_data},
 	{.compatible = "qcom,sc8280xp-sndcard", .data = &sc8280xp_priv_data},
