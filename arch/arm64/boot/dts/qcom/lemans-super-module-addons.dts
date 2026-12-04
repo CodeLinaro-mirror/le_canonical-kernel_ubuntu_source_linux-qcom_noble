@@ -103,13 +103,6 @@
 		/* selects qcom/qcs9100/EXMA-Q911-tplg.bin */
 		model = "EXMA-Q911";
 
-		widgets = "Headphone", "Headphones",
-			  "Microphone", "Mic";
-		pin-switches = "Headphones", "Mic";
-
-		pinctrl-names = "default";
-		pinctrl-0 = <&mi2s1_sck>, <&mi2s1_ws>, <&mi2s1_data0>, <&mi2s1_data1>, <&mi2s_mclk0>;
-
 		audio-routing =
 			"Headphones", "HPOUTL",
 			"Headphones", "HPOUTR",
@@ -119,6 +112,14 @@
 			"IN2R", "Mic",
 			"IN2L", "MICBIAS",
 			"IN2R", "MICBIAS";
+
+		pinctrl-0 = <&mi2s1_sck>, <&mi2s1_ws>, <&mi2s1_data0>, <&mi2s1_data1>, <&mi2s_mclk0>;
+		pinctrl-names = "default";
+
+		pin-switches = "Headphones", "Mic";
+
+		widgets = "Headphone", "Headphones",
+			  "Microphone", "Mic";
 
 		dp0-dai-link {
 			link-name = "DISPLAY_PORT-RX";
@@ -274,14 +275,11 @@
 
 	dai@20 {
 		reg = <SECONDARY_MI2S_RX>;
-		clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
 		clock-names = "mclk";
 	};
 
 	dai@21 {
 		reg = <SECONDARY_MI2S_TX>;
-		clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
-		clock-names = "mclk";
 	};
 };
 
@@ -586,4 +584,19 @@
 
 &ethernet0 {
 	status = "disabled";
+};
+
+&i2c7 {
+	status = "okay";
+	clock-frequency = <400000>;
+
+	wm8904: audio-codec@1a {
+		compatible = "wlf,wm8904";
+		reg = <0x1a>;
+		#sound-dai-cells = <0>;
+		clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
+		clock-names = "mclk";
+		assigned-clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
+		assigned-clock-rates = <12288000>;
+	};
 };

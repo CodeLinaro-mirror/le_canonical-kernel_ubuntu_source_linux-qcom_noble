@@ -515,19 +515,6 @@
 };
 
 
-
-&i2c7 {
-	wm8904: audio-codec@1a {
-		compatible = "wlf,wm8904";
-		reg = <0x1a>;
-		#sound-dai-cells = <0>;
-		clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
-		clock-names = "mclk";
-		assigned-clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
-		assigned-clock-rates = <12288000>;
-	};
-};
-
 &pmm8654au_1_gpios {
 	vbus_port1_en: vbus_port1_en {
 		pins = "gpio8";
