@@ -137,6 +137,25 @@
 
 };
 
+
+&i2c12 {
+	status = "okay";
+
+	expander1: gpio@74 {
+		compatible = "ti,tca9539";
+		reg = <0x74>;
+		#gpio-cells = <2>;
+		gpio-controller;
+
+		dp2-oe-hog {
+			gpio-hog;
+			gpios = <9 GPIO_ACTIVE_HIGH>;
+			output-high;
+			line-name = "DP2_OE";
+		};
+	};
+};
+
 &uart1 {
 	status = "okay";
 };
@@ -188,9 +207,10 @@
 	slm9672: tpm@0 {
 		compatible = "infineon,slb9670", "tcg,tpm_tis-spi";
 		reg = <0>;
-		spi-max-frequency = <18500000>;
+		spi-max-frequency = <2000000>;
 		#address-cells = <1>;
 		#size-cells = <0>;
+                reset-gpios = <&expander1 10 GPIO_ACTIVE_LOW>;
 		status = "okay";
 	};
 };
@@ -299,8 +319,6 @@
 	};
 
 	qup_spi11_default: qup-spi11-state {
-		pins = "gpio81", "gpio82", "gpio83", "gpio84";
-		function = "qup1_se6";
 		drive-strength = <6>;
 		bias-disable;
 	};
