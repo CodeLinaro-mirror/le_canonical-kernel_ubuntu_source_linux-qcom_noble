@@ -1,25 +1,57 @@
 // SPDX-License-Identifier: BSD-3-Clause
-
 /*
  * Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
- *
- * Complete Super Module with all addons, industrial features, and audio
  */
 
 /dts-v1/;
 
 #include "lemans-super-module-som.dtsi"
 
-/delete-node/ &usb_2_dwc3;
+/ {
+	model = "Qualcomm Technologies, Inc. Lemans Super Module";
+	compatible = "qcom,lemans-super-module", "qcom,qcs9075", "qcom,sa8775p";
+	qcom,msm-id = <676 0x20000>;
+	qcom,board-id = <0x10020 5>;
+	
+	vreg_vdd_sd: vreg_vdd_sd {
+		compatible = "regulator-fixed";
+		regulator-name = "vreg_vdd_sd";
+		regulator-min-microvolt = <2950000>;
+		regulator-max-microvolt = <2950000>;
+		enable-active-high;
+		regulator-always-on;
+		gpio = <&tlmm 110 GPIO_ACTIVE_HIGH>;
+	};
+
+	vreg_sdc: regulator-sdc {
+		compatible = "regulator-gpio";
+		vin-supply = <&vreg_l8c>;
+
+		regulator-min-microvolt = <1800000>;
+		regulator-max-microvolt = <2950000>;
+		regulator-name = "vreg_sdc";
+		regulator-type = "voltage";
+
+		startup-delay-us = <100>;
+
+		gpios = <&tlmm 124 GPIO_ACTIVE_HIGH>;
+
+		states = <1800000 0x1
+				2950000 0x0>;
+	};
+};
 
 &ethernet0 {
 	phy-handle = <&sgmii_phy0>;
 	phy-mode = "2500base-x";
+
 	pinctrl-0 = <&ethernet0_default>;
 	pinctrl-names = "default";
+
 	snps,mtl-rx-config = <&mtl_rx_setup>;
 	snps,mtl-tx-config = <&mtl_tx_setup>;
 	snps,ps-speed = <1000>;
+
 	status = "okay";
 
 	mdio {
@@ -95,204 +127,430 @@
 	};
 };
 
-/delete-node/ &usb_0_dwc3;
-
-&usb_0 {
-	reg = <0x0 0x0a600000 0x0 0x200000>;
-	interrupts-extended = <&intc GIC_SPI 292 IRQ_TYPE_LEVEL_HIGH>,
-			      <&intc GIC_SPI 287 IRQ_TYPE_LEVEL_HIGH>,
-			      <&pdc 14 IRQ_TYPE_EDGE_BOTH>,
-			      <&pdc 15 IRQ_TYPE_EDGE_BOTH>,
-			      <&pdc 12 IRQ_TYPE_LEVEL_HIGH>;
-	interrupt-names = "dwc_usb3",
-			  "pwr_event",
-			  "dp_hs_phy_irq",
-			  "dm_hs_phy_irq",
-			  "ss_phy_irq";
-	iommus = <&apps_smmu 0x080 0x0>;
-	phys = <&usb_0_hsphy>, <&usb_0_qmpphy>;
-	phy-names = "usb2-phy", "usb3-phy";
-	dr_mode = "otg";
-	usb-role-switch;
-	snps,dis_u2_susphy_quirk;
-	snps,dis_enblslpm_quirk;
-	qcom,enable-rt;
-	wakeup-source;
+&i2c0 {
 	status = "okay";
 
-	ports {
+	rtc: rtc@32 {
+		compatible = "epson,rx8130";
+		reg = <0x32>;
+	};
+
+};
+
+&uart1 {
+	status = "okay";
+};
+
+&qup_uart1_cts {
+	bias-disable;
+};
+
+&qup_uart1_rts {
+	bias-pull-down;
+};
+
+&qup_uart1_tx {
+	bias-pull-up;
+};
+
+&qup_uart1_rx {
+	bias-pull-down;
+};
+
+&uart2 {
+	status = "okay";
+};
+
+&qup_uart2_cts {
+	bias-disable;
+};
+
+&qup_uart2_rts {
+	bias-pull-down;
+};
+
+&qup_uart2_tx {
+	bias-pull-up;
+};
+
+&qup_uart2_rx {
+	bias-pull-down;
+};
+
+&uart3 {
+	status = "okay";
+};
+
+&spi11 {
+	status = "okay";
+	pinctrl-0 = <&qup_spi11_default>, <&mux_u53_spi3>;
+
+	slm9672: tpm@0 {
+		compatible = "infineon,slb9670", "tcg,tpm_tis-spi";
+		reg = <0>;
+		spi-max-frequency = <18500000>;
 		#address-cells = <1>;
 		#size-cells = <0>;
-
-		port@0 {
-			reg = <0>;
-
-			usb_role_switch: endpoint {
-				remote-endpoint = <&eud_ep>;
-			};
-		};
+		status = "okay";
 	};
 };
 
-&usb_0_hsphy {
-	vdda-pll-supply = <&vreg_l7a>;
-	vdda18-supply = <&vreg_l6c>;
-	vdda33-supply = <&vreg_l9a>;
-	status = "okay";
+&tlmm {
+	mux_u53_spi3: mux_u53_spi3 {
+		pins = "gpio121";
+		function = "gpio";
+		drive-strength = <2>;
+		output-low;
+	};
+
+	dp_hot_plug_det: dp-hot-plug-det-state {
+		pins = "gpio101";
+		function = "edp0_hot";
+		bias-disable;
+	};
+
+	dp1_hot_plug_det: dp1-hot-plug-det-state {
+		pins = "gpio102";
+		function = "edp1_hot";
+		bias-disable;
+	};
+
+	ethernet0_default: ethernet0-default-state {
+		ethernet0_mdc: ethernet0-mdc-pins {
+			pins = "gpio8";
+			function = "emac0_mdc";
+			drive-strength = <16>;
+			bias-pull-up;
+		};
+
+		ethernet0_mdio: ethernet0-mdio-pins {
+			pins = "gpio9";
+			function = "emac0_mdio";
+			drive-strength = <16>;
+			bias-pull-up;
+		};
+	};
+
+	pcie0_default_state: pcie0-default-state {
+		perst-pins {
+			pins = "gpio2";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+
+		clkreq-pins {
+			pins = "gpio1";
+			function = "pcie0_clkreq";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+
+		wake-pins {
+			pins = "gpio0";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+
+	pcie1_default_state: pcie1-default-state {
+		perst-pins {
+			pins = "gpio4";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-down;
+		};
+
+		clkreq-pins {
+			pins = "gpio3";
+			function = "pcie1_clkreq";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+
+		wake-pins {
+			pins = "gpio5";
+			function = "gpio";
+			drive-strength = <2>;
+			bias-pull-up;
+		};
+	};
+
+	qup_i2c18_default: qup-i2c18-state {
+		pins = "gpio95", "gpio96";
+		function = "qup2_se4";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+
+	qup_i2c11_default: qup-i2c11-state {
+		pins = "gpio48", "gpio49";
+		function = "qup1_se4";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+
+	qup_spi11_default: qup-spi11-state {
+		pins = "gpio81", "gpio82", "gpio83", "gpio84";
+		function = "qup1_se6";
+		drive-strength = <6>;
+		bias-disable;
+	};
+
+	qup_spi16_cs: qup-spi16-cs-state {
+		pins = "gpio89";
+		function = "qup2_se2";
+	};
+
+	qup_spi16_data_clk: qup-spi16-data-clk-state {
+		pins = "gpio86", "gpio87", "gpio88";
+		function = "qup2_se2";
+	};
+
+	qup_i2c19_default: qup-i2c19-state {
+		pins = "gpio99", "gpio100";
+		function = "qup2_se5";
+		drive-strength = <2>;
+		bias-pull-up;
+	};
+
+	sdc2_clk: sdc2-clk-state {
+		pins = "sdc1_clk";
+		bias-disable;
+		drive-strength = <16>;
+	};
+
+	sdc2_cmd: sdc2-cmd-state {
+		pins = "sdc1_cmd";
+		bias-pull-up;
+		drive-strength = <10>;
+	};
+
+	sdc2_data: sdc2-data-state {
+		pins = "sdc1_data";
+		bias-pull-up;
+		drive-strength = <10>;
+	};
+
+	sdc2_clk_sleep: sdc2-clk-sleep-state {
+		pins = "sdc1_clk";
+		drive-strength = <2>;
+		bias-bus-hold;
+	};
+
+	sdc2_cmd_sleep: sdc2-cmd-sleep-state {
+		pins = "sdc1_cmd";
+		drive-strength = <2>;
+		bias-bus-hold;
+	};
+
+	sdc2_data_sleep: sdc2-data-sleep-state {
+		pins = "sdc1_data";
+		drive-strength = <2>;
+		bias-bus-hold;
+	};
+
+	sd_cd: sd-cd-state {
+		pins = "gpio23";
+		function = "gpio";
+		bias-pull-up;
+	};
+
+
+	hdmi_5v_en: hdmi_5v_en {
+		pins = "gpio111";
+		function = "gpio";
+		drive-strength = <2>;
+		output-high;
+	};
+
+	vbus_usbc_en: vbus_usbc_en {
+		pins = "gpio115";
+		function = "gpio";
+		drive-strength = <2>;
+		output-high;
+	};
+
+	gpio77_unused: gpio77_unused {
+		pins = "gpio77";
+		function = "gpio";
+		input-enable;
+		bias-pull-down;
+	};
+
+	bt_rst_hog: bt_rst_hog {
+		pins = "gpio135";
+		function = "gpio";
+		drive-strength = <2>;
+		output-high;
+	};
+
+	dp2_hot_plug_det: dp2-hot-plug-det-state {
+		pins = "gpio104";
+		function = "edp2_hot";
+		bias-disable;
+	};
+
+	dp3_hot_plug_det: dp3-hot-plug-det-state {
+		pins = "gpio103";
+		function = "edp3_hot";
+		bias-disable;
+	};
+
+	mux_u44_i2s3: mux_u44_i2s3 {
+		pins = "gpio120";
+		function = "gpio";
+		drive-strength = <2>;
+		output-high;
+	};
+
+	mux_u44_lan_gpio: mux_u44_lan_gpio {
+		pins = "gpio120";
+		function = "gpio";
+		drive-strength = <2>;
+		output-low;
+	};
+
+	mux_u53_lan_gpio: mux_u53_lan_gpio {
+		pins = "gpio121";
+		function = "gpio";
+		drive-strength = <2>;
+		output-high;
+	};
+
+	qps615_intn_wol {
+		aqr_intn_wol_sig: aqr-intn-wol-sig {
+			pins = "gpio137";
+			function = "gpio";
+			input-enable;
+			bias-disable;
+		};
+
+		napa_intn_wol_sig: napa-intn-wol-sig {
+			pins = "gpio139";
+			function = "gpio";
+			input-enable;
+			bias-disable;
+		};
+	};
+
+	pcie0_wifi_disable: pcie0_wifi_disable {
+		pins = "gpio22";
+		function = "gpio";
+		drive-strength = <2>;
+		output-high;
+	};
+
+	bt_rst: bt_rst {
+		pins = "gpio135";
+		function = "gpio";
+		drive-strength = <2>;
+		bias-pull-down;
+		output-high;
+	};
+
+	mi2s1_sck: mi2s1-sck-state {
+		pins = "gpio106";
+		function = "mi2s1_sck";
+		drive-strength = <8>;
+		bias-disable;
+		output-high;
+	};
+
+	mi2s1_ws: mi2s1-ws-state {
+		pins = "gpio107";
+		function = "mi2s1_ws";
+		drive-strength = <8>;
+		bias-disable;
+		output-high;
+	};
+
+	mi2s1_data0: mi2s1-data0-state {
+		pins = "gpio108";
+		function = "mi2s1_data0";
+		drive-strength = <8>;
+		bias-disable;
+	};
+
+	mi2s1_data1: mi2s1-data1-state {
+		pins = "gpio109";
+		function = "mi2s1_data1";
+		drive-strength = <8>;
+		bias-disable;
+	};
+
+	mi2s_mclk0: mi2s-mclk-state {
+		pins = "gpio105";
+		function = "mi2s_mclk0";
+		drive-strength = <8>;
+		bias-disable;
+		output-high;
+	};
 };
 
-&usb_0_qmpphy {
-	vdda-phy-supply = <&vreg_l1c>;
-	vdda-pll-supply = <&vreg_l7a>;
-	status = "okay";
+
+
+&i2c7 {
+	wm8904: audio-codec@1a {
+		compatible = "wlf,wm8904";
+		reg = <0x1a>;
+		#sound-dai-cells = <0>;
+		clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
+		clock-names = "mclk";
+		assigned-clocks = <&q6prmcc LPASS_CLK_ID_MCLK_1 LPASS_CLK_ATTRIBUTE_COUPLE_NO>;
+		assigned-clock-rates = <12288000>;
+	};
 };
 
-/delete-node/ &usb_1_dwc3;
-
-&usb_1 {
-	reg = <0x0 0x0a800000 0x0 0x200000>;
-	interrupts-extended = <&intc GIC_SPI 349 IRQ_TYPE_LEVEL_HIGH>,
-			      <&intc GIC_SPI 352 IRQ_TYPE_LEVEL_HIGH>,
-			      <&pdc 8 IRQ_TYPE_EDGE_BOTH>,
-			      <&pdc 7 IRQ_TYPE_EDGE_BOTH>,
-			      <&pdc 13 IRQ_TYPE_LEVEL_HIGH>;
-	interrupt-names = "dwc_usb3",
-			  "pwr_event",
-			  "dp_hs_phy_irq",
-			  "dm_hs_phy_irq",
-			  "ss_phy_irq";
-	iommus = <&apps_smmu 0x0a0 0x0>;
-	phys = <&usb_1_hsphy>, <&usb_1_qmpphy>;
-	phy-names = "usb2-phy", "usb3-phy";
-	snps,dis_u2_susphy_quirk;
-	snps,dis_enblslpm_quirk;
-	qcom,enable-rt;
-	wakeup-source;
-	maximum-speed = "super-speed-plus";
-	dr_mode = "otg";
-	role-switch-default-mode = "host";
-	usb-role-switch;
-	status = "okay";
+&pmm8654au_1_gpios {
+	vbus_port1_en: vbus_port1_en {
+		pins = "gpio8";
+		function = "normal";
+		output-low;
+		power-source = <1>;
+	};
 };
 
-&usb_1_hsphy {
-	vdda-pll-supply = <&vreg_l7a>;
-	vdda18-supply = <&vreg_l6c>;
-	vdda33-supply = <&vreg_l9a>;
-	status = "okay";
+&pmm8654au_2_gpios {
+	mux_u34_i2c4: mux_u34_i2c4 {
+		pins = "gpio11";
+		function = "normal";
+		output-low;
+		power-source = <1>;
+	};
 };
 
-&usb_1_qmpphy {
-	vdda-phy-supply = <&vreg_l1c>;
-	vdda-pll-supply = <&vreg_l7a>;
-	status = "okay";
+&pmm8654au_3_gpios {
+	mux_u38_gpio: mux_u38_gpio {
+		pins = "gpio4";
+		function = "normal";
+		output-low;
+		power-source = <1>;
+	};
 };
 
-&usb_2 {
-	reg = <0x0 0x0a400000 0x0 0x200000>;
-	interrupts-extended = <&intc GIC_SPI 442 IRQ_TYPE_LEVEL_HIGH>,
-			      <&intc GIC_SPI 444 IRQ_TYPE_LEVEL_HIGH>,
-			      <&pdc 10 IRQ_TYPE_EDGE_BOTH>,
-			      <&pdc 9 IRQ_TYPE_EDGE_BOTH>;
-	interrupt-names = "dwc_usb3",
-			  "pwr_event",
-			  "dp_hs_phy_irq",
-			  "dm_hs_phy_irq";
-	iommus = <&apps_smmu 0x020 0x0>;
-	phys = <&usb_2_hsphy>;
-	phy-names = "usb2-phy";
-	dr_mode = "host";
-	usb-role-switch;
-	qcom,enable-rt;
-	wakeup-source;
-	status = "okay";
-};
-
-&usb_2_hsphy {
-	vdda-pll-supply = <&vreg_l7a>;
-	vdda18-supply = <&vreg_l6c>;
-	vdda33-supply = <&vreg_l9a>;
-	status = "okay";
+&vreg_l8c {
+	regulator-min-microvolt = <3000000>;
+	regulator-max-microvolt = <3000000>;
 };
 
 &sdhc_2 {
-	status = "disabled";
-};
+	vmmc-supply = <&vreg_vdd_sd>;
+	vqmmc-supply = <&vreg_sdc>;
 
-/ {
-	wcn6855-pmu {
-		compatible = "qcom,wcn6855-pmu";
-		pinctrl-names = "default";
-		pinctrl-0 = <&wlan_en_state>;
-		wlan-enable-gpios = <&pmm8654au_1_gpios 7 GPIO_ACTIVE_HIGH>;
+	pinctrl-names = "default", "sleep";
+	pinctrl-0 = <&sdc2_clk>, <&sdc2_cmd>, <&sdc2_data>, <&sd_cd>;
+	pinctrl-1 = <&sdc2_clk_sleep>, <&sdc2_cmd_sleep>, <&sdc2_data_sleep>, <&sd_cd>;
 
-		regulators {
-			vreg_pmu_rfa_cmn: ldo0 {
-				regulator-name = "vreg_pmu_rfa_cmn";
-			};
+	cd-gpios = <&tlmm 23 GPIO_ACTIVE_LOW>;
+	max-frequency = <208000000>;
 
-			vreg_pmu_aon_0p59: ldo1 {
-				regulator-name = "vreg_pmu_aon_0p59";
-			};
+	sd-uhs-sdr50;
+	sd-uhs-sdr104;
+	sd-uhs-ddr50;
 
-			vreg_pmu_wlcx_0p8: ldo2 {
-				regulator-name = "vreg_pmu_wlcx_0p8";
-			};
+	iommus = <&apps_smmu 0x0 0x0>;
 
-			vreg_pmu_wlmx_0p85: ldo3 {
-				regulator-name = "vreg_pmu_wlmx_0p85";
-			};
-
-			vreg_pmu_btcmx_0p85: ldo4 {
-				regulator-name = "vreg_pmu_btcmx_0p85";
-			};
-
-			vreg_pmu_rfa_0p8: ldo5 {
-				regulator-name = "vreg_pmu_rfa_0p8";
-			};
-
-			vreg_pmu_rfa_1p2: ldo6 {
-				regulator-name = "vreg_pmu_rfa_1p2";
-			};
-
-			vreg_pmu_rfa_1p7: ldo7 {
-				regulator-name = "vreg_pmu_rfa_1p7";
-			};
-
-			vreg_pmu_pcie_0p9: ldo8 {
-				regulator-name = "vreg_pmu_pcie_0p9";
-			};
-
-			vreg_pmu_pcie_1p8: ldo9 {
-				regulator-name = "vreg_pmu_pcie_1p8";
-			};
-		};
-	};
-
-	dummy_reg: regulator-dummy {
-		compatible = "regulator-fixed";
-		regulator-name = "dummy-supply";
-		regulator-min-microvolt = <2950000>;
-		regulator-max-microvolt = <2950000>;
-	};
-
-	vreg_cam1_1p8: vreg_cam1_1p8 {
-		compatible = "regulator-fixed";
-		regulator-name = "vreg_cam1_1p8";
-		startup-delay-us = <10000>;
-		enable-active-high;
-		gpio = <&pmm8654au_0_gpios 8 GPIO_ACTIVE_HIGH>;
-	};
-
-	can0_clk: can0_clk {
-		compatible = "fixed-clock";
-		#clock-cells = <0>;
-		clock-frequency = <20000000>;	/* 20MHz */
-	};
-
-	can1_clk: can1_clk {
-		compatible = "fixed-clock";
-		#clock-cells = <0>;
-		clock-frequency = <20000000>;	/* 20MHz */
-	};
+	status = "okay";
 };
