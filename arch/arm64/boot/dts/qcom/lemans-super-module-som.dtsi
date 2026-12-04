@@ -666,6 +666,11 @@
 		reg = <0x70>;
 		reset-gpios = <&tlmm 26 GPIO_ACTIVE_LOW>;
 	};
+
+	qps615_switch: qps615-switch@77 {
+    compatible = "qcom,switch-i2c";
+    reg = <0x77>;
+  };
 };
 
 &pmm8654au_3_gpios {
