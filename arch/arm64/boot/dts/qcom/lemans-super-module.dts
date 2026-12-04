@@ -196,6 +196,13 @@
 };
 
 &tlmm {
+      hdmi_dp_det: hdmi_dp_det {
+		pins = "gpio113";
+		function = "gpio";
+		bias-disable;
+		input-enable;
+	};
+
 	mux_u53_spi3: mux_u53_spi3 {
 		pins = "gpio121";
 		function = "gpio";

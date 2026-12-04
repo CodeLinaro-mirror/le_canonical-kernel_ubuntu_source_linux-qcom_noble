@@ -287,7 +287,7 @@
 
 &tlmm {
 	pinctrl-names = "default";
-	pinctrl-0 = <&bt_rst_hog>, <&vbus_usbc_en>, <&gpio77_unused>;
+	pinctrl-0 = <&bt_rst_hog>, <&vbus_usbc_en>, <&gpio77_unused>,<&hdmi_dp_det>;
 };
 
 &pcie0 {
@@ -453,7 +453,7 @@
 
 
 &mdss0 {
-	pinctrl-0 = <&mux_u9_hdmi>, <&mux_u9_oe>, <&hdmi_5v_en>;
+	pinctrl-0 = <&mux_u9_dp>, <&mux_u9_oe>;
 	pinctrl-names = "default";
 };
 
